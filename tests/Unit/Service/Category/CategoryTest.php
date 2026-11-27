@@ -9,8 +9,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
-use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
-
 class CategoryTest extends TestCase{
 	public function testGetCategoriesWhenThereIsTwoCategories():void
 	{

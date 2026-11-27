@@ -45,4 +45,32 @@ class ServiceTest extends TestCase{
 		// Assert
 		self::assertNull($actual);
 	}
+
+	public function testSaveBookPersistsAndFlushes(): void
+	{
+		// Arrange
+		// Créer une instance de la classe Book
+		$book = new Book();
+
+		// Créer un faux repo virtuel qui possède les même methodes mais qui n'interagit pas avec la DB
+		$repository = $this->createStub(BookRepository::class);
+
+		// Créer un faux EntityManager qui possède les même methodes mais n'interagit pas avec la DB
+		$entityManager = $this->createMock(EntityManagerInterface::class);
+
+		// On instancie BookService en le branchant a nos faux repo et EM
+		$service = new BookService($repository, $entityManager);
+
+		// On déclare qu'on attend a ce que persist soit appellée une fois avec pour param $book
+		$entityManager->expects($this->once())
+			->method('persist')
+			->with($this->identicalTo($book));
+		// On déclare qu'on attend a ce que flush soit appellée une seule fois.
+		$entityManager->expects($this->once())
+			->method('flush');
+
+		// Act
+		// On execute la méthode saveBook 
+		$service->saveBook($book);
+	}
 }
