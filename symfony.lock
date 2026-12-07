@@ -283,6 +283,18 @@
             "./templates/base.html.twig"
         ]
     },
+    "symfony/ux-image": {
+        "version": "3.8",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "3.6",
+            "ref": "b09c206ff0dcb000fec1cf6931aa18c2fc7a2057"
+        },
+        "files": [
+            "./config/packages/ux_image.yaml"
+        ]
+    },
     "symfony/ux-turbo": {
         "version": "3.7",
         "recipe": {

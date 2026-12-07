@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\DTO\UpdateUserDTO;
 
 class UserProfileController extends AbstractController
 {
@@ -18,7 +19,7 @@ class UserProfileController extends AbstractController
         private readonly UserService $userService
     ) {}
 
-    #[Route(path:'/profile/edit', name:'user_profile_edit', methods:['GET', 'POST'])]
+    #[Route(path: '/profile/edit', name: 'user_profile_edit', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function edit(#[CurrentUser] User $user, Request $request): Response
     {
@@ -28,15 +29,23 @@ class UserProfileController extends AbstractController
 
         if ($form->isSubmitted()) {
 
-            $this->userService->editProfile($user);
+            $flash = $this->userService->editProfile(
+                new UpdateUserDTO(
+                    $user->getFirstname(),
+                    $user->getLastname(),
+                    $user->getEmail(),
+                    $form->get('updateEmail')->getData(),
+                    $form->get('img')->getData() ?? null
+                )
+            );
 
-            $this->addFlash('notice', 'Utilisateur mise à jour avec succés');
+            $this->addFlash($flash["type"], $flash["message"]);
 
             return $this->redirectToRoute('user_profile_edit');
         }
 
         return $this->render('user/profile_edit.html.twig', [
-            'form'=> $form
+            'form' => $form
         ]);
     }
 }

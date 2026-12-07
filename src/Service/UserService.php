@@ -10,6 +10,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use App\Service\UploadFileService;
 use Doctrine\ORM\Exception\ORMException;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use App\DTO\UpdateUserDTO;
 
 class UserService
 {
@@ -20,9 +21,48 @@ class UserService
         private readonly UploadFileService $upload
     ) {}
 
-    public function editProfile(User $user): void
+    public function editProfile(UpdateUserDTO $userDTO): array
     {
+        $errors = $this->validator->validate($userDTO);
+        
+        //Test si on a des erreurs de validation
+        if(count($errors) > 0) {
+            //récupération du premier message d'erreur
+            return ["type"=>"warning", "message" =>$errors[0]->getMessage()];
+        }
+
+        //Récupération d'un compte
+        $existUser = $this->userRepository->findOneBy(["email"=> $userDTO->updateEmail]);
+
+        //Test si l'email est différent du précédent et n'existe pas déja
+        if ($userDTO->updateEmail != $userDTO->email && $existUser) {
+            return ["type"=> "danger", "message"=> "Le compte existe déja"];
+        }
+        
+
+        //Récupération du compte et mise à jour
+        $user = $this->userRepository->findOneBy(["email"=> $userDTO->email]);
+        $user
+            ->setFirstname($userDTO->firstname)
+            ->setlastname($userDTO->lastname)
+            ->setEmail($userDTO->updateEmail == "" ?$userDTO->email : $userDTO->updateEmail);
+
+        //Récupération du fichier
+        if ($userDTO->file) {
+            try { 
+                //Appel du service
+                $newFilename = $this->upload->upload($userDTO->file);
+                //Set du nom du fichier renommé
+                $user->setIcon($newFilename);
+            } catch (FileException $e) {
+                return ["type" => "warning", "message" => $e->getMessage()];
+            }
+        }
+        //Persist et flush du compte User
+        $this->em->persist($user);
         $this->em->flush();
+        
+        return ["type" => "success", "message" => "Le compte a été mise à jour"];
     }
 
     public function create(User $user, ?UploadedFile $file = null): array
