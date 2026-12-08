@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
@@ -12,6 +13,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 
 class UserCrudController extends AbstractCrudController
 {
@@ -20,6 +23,12 @@ class UserCrudController extends AbstractCrudController
         return User::class;
     }
 
+	public function configureAssets(Assets $assets): Assets
+	{
+		return $assets
+			->addJsFile(Asset::fromEasyAdminAssetPackage('field-image.js'))
+			->addJsFile(Asset::fromEasyAdminAssetPackage('field-file-upload.js'));
+	}
     
     public function configureFields(string $pageName): iterable
     {
@@ -42,11 +51,9 @@ class UserCrudController extends AbstractCrudController
                     ]
                 )
                 ->onlyWhenCreating(),
-            ImageField::new('icon')
-                ->setBasePath('uploads/images/')
-                ->setUploadDir('public/uploads/images/')
-                ->hideOnIndex()
-                ->setUploadedFileNamePattern('[uuid].[extension]'),
+			
+            AssociationField::new('profilIcon')
+				->renderAsEmbeddedForm(ProfilIconCrudController::class),
         ];
     }
    
