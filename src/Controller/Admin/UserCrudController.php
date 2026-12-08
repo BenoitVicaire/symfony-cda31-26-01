@@ -13,6 +13,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 
 class UserCrudController extends AbstractCrudController
 {
@@ -26,10 +29,10 @@ class UserCrudController extends AbstractCrudController
     {
         return [
             IdField::new('id')->hideOnForm(),
-            TextField::new('firstname'),
-            TextField::new('lastname'),
-            EmailField::new('email'),
-            TextField::new('password')
+            TextField::new('firstname', 'Prénom'),
+            TextField::new('lastname', 'Nom'),
+            EmailField::new('email', 'Addresse Email'),
+            TextField::new('password', 'Mot de passe')
                 ->setFormType(RepeatedType::class)
                 ->setFormTypeOptions(
                     [
@@ -43,17 +46,59 @@ class UserCrudController extends AbstractCrudController
                     ]
                 )
                 ->onlyWhenCreating(),
-            ImageField::new('icon')
+            ImageField::new('icon', 'Image de profil')
                 ->setBasePath('uploads/images/')
                 ->setUploadDir('public/uploads/images/')
                 ->hideOnIndex()
                 ->setUploadedFileNamePattern('[uuid].[extension]'),
-            AssociationField::new('profilIcon')
+            AssociationField::new('profilIcon', 'Icone de profil')
                 ->renderAsEmbeddedForm(
                     ProfilIconCrudController::class,
                     'create_profilIcon_inside_an_user',
                     'edit_profilIcon_inside_an_user'
                 )
+                ->hideOnIndex(),
+            //Affichage de l'image de profil sur la page d'accueil
+            ImageField::new('profilIcon?.url', 'Icône de profil')
+                ->setBasePath('uploads/images/')
+                ->setSortable(false)
+                ->onlyOnIndex(),
         ];
+    }
+
+
+    public function configureActions(Actions $actions): Actions
+    {
+        return $actions
+            //Nom des boutons page liste
+            ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
+                return $action->setIcon('fa-solid fa-plus')->setLabel('Ajouter');
+            })
+            ->update(Crud::PAGE_INDEX, Action::EDIT, function (Action $action) {
+                return $action->setLabel('Modifier');
+            })
+            ->update(Crud::PAGE_INDEX, Action::DELETE, function (Action $action) {
+                return $action->setLabel('Supprimer');
+            })
+            //nom des boutons page modifier
+            ->update(Crud::PAGE_EDIT, Action::SAVE_AND_RETURN, function (Action $action) {
+                return $action->setLabel('Sauvegarder');
+            })
+            ->remove(Crud::PAGE_EDIT, Action::SAVE_AND_CONTINUE)
+            //nom des boutons page ajout
+            ->update(Crud::PAGE_NEW, Action::SAVE_AND_RETURN, function (Action $action) {
+                return $action->setLabel('Ajouter');
+            })
+            ->remove(Crud::PAGE_NEW, Action::SAVE_AND_ADD_ANOTHER)
+        ;
+    }
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setPageTitle('index', 'Liste Utilsiateur')
+            ->setPageTitle('edit', 'Modifier un Utilsiateur')
+            ->setPageTitle('new', 'Ajouter un Utilisateur')
+        ;
     }
 }
