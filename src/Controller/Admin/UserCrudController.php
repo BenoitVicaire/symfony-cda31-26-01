@@ -8,6 +8,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
+use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
+use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 
 class UserCrudController extends AbstractCrudController
 {
@@ -21,8 +25,28 @@ class UserCrudController extends AbstractCrudController
     {
         return [
             IdField::new('id')->hideOnForm(),
-
-
+            TextField::new('firstname'),
+            TextField::new('lastname'),
+            EmailField::new('email'),
+            TextField::new('password')
+                ->setFormType(RepeatedType::class)
+                ->setFormTypeOptions(
+                    [
+                        'type' => PasswordType::class,
+                        'first_options' => [
+                            'label' => 'Password',
+                            'hash_property_path' => 'password',
+                        ],
+                        'second_options' => ['label' => 'Confirm'],
+                        'mapped' => false,
+                    ]
+                )
+                ->onlyWhenCreating(),
+            ImageField::new('icon')
+                ->setBasePath('uploads/images/')
+                ->setUploadDir('public/uploads/images/')
+                ->hideOnIndex()
+                ->setUploadedFileNamePattern('[uuid].[extension]'),
         ];
     }
    
