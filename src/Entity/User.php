@@ -33,15 +33,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
-   /*  #[Assert\NotBlank(
+    #[Assert\NotBlank(
         message:'Le champ password est obligatoire'
     )]
     #[Assert\Length(
         min: 6,
-        max: 50,
+        max: 255,
         minMessage: 'Your password must be at least {{ limit }} characters long',
         maxMessage: 'Your password cannot be longer than {{ limit }} characters',
-    )] */
+    )]
     private ?string $password = null;
 
     #[ORM\Column(length: 50, nullable: true)]
@@ -66,6 +66,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 255, nullable: true, options:['default'=>'profil.png'])]
     private ?string $icon = null;
+
+    #[ORM\ManyToOne(cascade: ['persist'])]
+    private ?ProfilIcon $profilIcon = null;
 
     public function getId(): ?int
     {
@@ -181,5 +184,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __toString()
     {
         return $this->firstname . " " . $this->lastname;
+    }
+
+    public function getProfilIcon(): ?ProfilIcon
+    {
+        return $this->profilIcon;
+    }
+
+    public function setProfilIcon(?ProfilIcon $profilIcon): static
+    {
+        $this->profilIcon = $profilIcon;
+
+        return $this;
     }
 }

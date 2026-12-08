@@ -37,5 +37,6 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(BookCrudController::class, 'Book', 'fa-solid fa-book');
         yield MenuItem::linkTo(CategoryCrudController::class, 'Category', 'fa-solid fa-tag');
         yield MenuItem::linkTo(UserCrudController::class, 'User', 'fa-regular fa-user');
+        yield MenuItem::linkTo(ProfilIconCrudController::class, 'ProfilIcon', 'fa-regular fa-image');
     }
 }
