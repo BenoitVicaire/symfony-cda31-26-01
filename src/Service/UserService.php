@@ -11,6 +11,7 @@ use App\Service\UploadFileService;
 use Doctrine\ORM\Exception\ORMException;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use App\DTO\UpdateUserDTO;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserService
 {
@@ -18,7 +19,8 @@ class UserService
         private readonly EntityManagerInterface $em,
         private readonly UserRepository $userRepository,
         private readonly ValidatorInterface $validator,
-        private readonly UploadFileService $upload
+        private readonly UploadFileService $upload,
+		private readonly UserPasswordHasherInterface $hasher
     ) {}
 
     public function editProfile(UpdateUserDTO $userDTO): array
@@ -110,4 +112,13 @@ class UserService
 
         return ["type" => "success", "message" => "Le compte " . $user->getEmail() . " a été ajouté"];
     }
+
+	public function changePassword(
+		User $user,
+		string $plainPassword
+	) : void {
+		$user->setPassword($this->hasher->hashPassword($user, $plainPassword));
+		
+		$this->em->flush();
+	}
 }
