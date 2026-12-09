@@ -1,0 +1,164 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}
+    Book Library — Statistiques
+{% endblock %}
+
+{% block main %}
+    {# Ligne 1 : livres, réservés, non réservés #}
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Livres</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.totalBooks }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Réservés</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.reservedBooks }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Non réservés</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.unreservedBooks }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Ligne 2 : réservations, utilisateurs, catégories + taux #}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Réservations</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.totalReservations }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Utilisateurs</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.totalUsers }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="mb-1">Catégories : <span class="fs-4 fw-bold">{{ stats.totalCategories }}</span></p>
+                    <p class="mb-0">Taux : <span class="fs-4 fw-bold">{{ stats.reservationRate|number_format(1, ',', ' ') }} %</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Ligne 3 : les deux tableaux côte à côte #}
+    <div class="row g-3 mb-4">
+        {# Livres par catégorie #}
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h2 class="h5 mb-0">Livres par catégorie</h2>
+                </div>
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Catégorie</th>
+                            <th class="text-end">Nombre de livres</th>
+                        </tr>
+                    </thead>
+
+                    {# Les 5 premières catégories : toujours visibles #}
+                    <tbody>
+                        {% for row in stats.booksByCategory|slice(0, 5) %}
+                            <tr>
+                                <td>{{ row.category }}</td>
+                                <td class="text-end">{{ row.total }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="2">Aucune donnée disponible.</td></tr>
+                        {% endfor %}
+                    </tbody>
+
+                    {% if stats.booksByCategory|length > 5 %}
+                        {# Les catégories suivantes : cachées par défaut #}
+                        <tbody class="collapse" id="more-categories">
+                            {% for row in stats.booksByCategory|slice(5) %}
+                                <tr>
+                                    <td>{{ row.category }}</td>
+                                    <td class="text-end">{{ row.total }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                        {# Le bouton : toujours visible, sous la dernière ligne affichée #}
+                        <tbody>
+                            <tr>
+                                <td colspan="2" class="text-center">
+                                    <button class="btn btn-outline-secondary btn-sm"
+                                            type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#more-categories"
+                                            aria-expanded="false"
+                                            aria-controls="more-categories">
+                                        <span class="label-closed">Voir plus ({{ stats.booksByCategory|length - 5 }})</span>
+                                        <span class="label-open">Voir moins</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+
+        {# Top 5 des livres réservés #}
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h2 class="h5 mb-0">Top 5 des livres réservés</h2>
+                </div>
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Livre</th>
+                            <th class="text-end">Réservations</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in stats.topReservedBooks %}
+                            <tr>
+                                <td>{{ row.title }}</td>
+                                <td class="text-end">{{ row.total }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="2">Aucune donnée disponible.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if stats.booksByCategory|length > 5 %}
+        <style>
+            .btn[aria-expanded="false"] .label-open,
+            .btn[aria-expanded="true"] .label-closed {
+                display: none;
+            }
+        </style>
+    {% endif %}
+{% endblock %}
