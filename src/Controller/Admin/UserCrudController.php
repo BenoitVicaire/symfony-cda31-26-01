@@ -16,6 +16,12 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Form\ChangePasswordType;
 
 class UserCrudController extends AbstractCrudController
 {
@@ -69,6 +75,12 @@ class UserCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
+        $changePassword = Action::new(
+            'changePassword',
+            'Modifier le mot de passe',
+            'fa fa-key'
+        );
+
         return $actions
             //Nom des boutons page liste
             ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
@@ -100,5 +112,33 @@ class UserCrudController extends AbstractCrudController
             ->setPageTitle('edit', 'Modifier un Utilsiateur')
             ->setPageTitle('new', 'Ajouter un Utilisateur')
         ;
+    }
+
+
+    #[AdminRoute(
+        path: '/{id}/change-password',
+        name: 'change_password',
+        options: ['methods' => ['GET', 'POST']]
+    )]
+    #[IsGranted('ROLE_ADMIN')]
+    public function changePassword(
+        #[MapEntity(id: 'id')] User $user,
+        Request $request
+    ): Response {
+
+        $form = $this->createForm(ChangePasswordType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            dd($form->get('plainPassword')->getData());
+            // TODO : récupérer la valeur de plainPassword.
+            // Pour le moment, afficher seulement un flash indiquant
+            // que le formulaire est valide (aucune écriture en base).
+        }
+        // Réponse temporaire pour vérifier le routage.
+        return $this->render('admin/user/change_password.html.twig', [
+            'user' => $user,
+            'form' => $form
+        ]);
     }
 }
