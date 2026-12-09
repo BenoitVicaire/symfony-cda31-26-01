@@ -77,7 +77,7 @@ class UserService
 
             return ["type" => "danger", "message" => "Le compte " . $user->getEmail() . " existe déja"];
         }
-
+   
         //Erreur de validations
         $errors = $this->validator->validate($user);
 
@@ -100,6 +100,7 @@ class UserService
         }
 
         try {
+            $user->setPassword($this->hash->hashPassword($user, $user->getPassword()));
             //persister
             $this->em->persist($user);
             //flush
