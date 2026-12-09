@@ -9,20 +9,24 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\HttpFoundation\Response;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use App\DTO\DashboardStatsDTO;
+use App\Service\StatisticsService;
 
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 class DashboardController extends AbstractDashboardController
 {
 
     public function __construct(
-        private readonly BookService $bookService
+        private readonly StatisticsService $statistics
     ) {}
 
     public function index(): Response
     {
-        $this->bookService->testStat();
+        $dashboardStats = $this->statistics->getDashboardStats();
         
-        return $this->render('admin/dashboard.html.twig');
+        return $this->render('admin/dashboard.html.twig', [
+            'stats' => $dashboardStats,
+        ]);
     }
 
 
@@ -35,6 +39,7 @@ class DashboardController extends AbstractDashboardController
     public function configureMenuItems(): iterable
     {
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
+        yield MenuItem::linkToRoute('Home', 'fa fa-home', 'app_home' );
         yield MenuItem::linkTo(BookCrudController::class, 'Book', 'fa-solid fa-book');
         yield MenuItem::linkTo(CategoryCrudController::class, 'Category', 'fa-solid fa-tag');
         yield MenuItem::linkTo(UserCrudController::class, 'User', 'fa-regular fa-user');
