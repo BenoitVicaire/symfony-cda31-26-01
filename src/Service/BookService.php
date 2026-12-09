@@ -74,4 +74,9 @@ class BookService
         $this->em->flush();
       
     }
+
+    public function testStat(): void
+    {
+        dd($this->bookRepository->findTopReservedBooks(1));
+    }
 }

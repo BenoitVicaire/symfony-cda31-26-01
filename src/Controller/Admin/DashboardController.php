@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Service\BookService;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
@@ -14,16 +15,16 @@ class DashboardController extends AbstractDashboardController
 {
 
     public function __construct(
-        private AdminUrlGenerator $adminUrlGenerator
+        private readonly BookService $bookService
     ) {}
-    
+
     public function index(): Response
     {
-        $url = $this->adminUrlGenerator
-        ->setController(CategoryCrudController::class)
-        ->generateUrl();
-        return $this->redirect($url);
+        $this->bookService->testStat();
+        
+        return $this->render('admin/dashboard.html.twig');
     }
+
 
     public function configureDashboard(): Dashboard
     {
