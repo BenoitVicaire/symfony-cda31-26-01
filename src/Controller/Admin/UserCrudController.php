@@ -6,9 +6,7 @@ use App\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
@@ -44,7 +42,7 @@ class UserCrudController extends AbstractCrudController
             TextField::new('firstname', 'Prénom'),
             TextField::new('lastname', 'Nom'),
             EmailField::new('email', 'Addresse Email'),
-            TextField::new('password', 'Mot de passe')
+            TextField::new('plainPassword', 'Mot de passe')
                 ->setFormType(RepeatedType::class)
                 ->setFormTypeOptions(
                     [
@@ -116,7 +114,7 @@ class UserCrudController extends AbstractCrudController
     {
         return $crud
             ->setPageTitle('index', 'Liste Utilisateur')
-            ->setPageTitle('edit', 'Modifier un Utilsiateur')
+            ->setPageTitle('edit', 'Modifier un Utilisateur')
             ->setPageTitle('new', 'Ajouter un Utilisateur')
         ;
     }

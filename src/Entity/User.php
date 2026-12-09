@@ -33,15 +33,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
-    #[Assert\NotBlank(
-        message:'Le champ password est obligatoire'
-    )]
-    #[Assert\Length(
-        min: 6,
-        max: 255,
-        minMessage: 'Your password must be at least {{ limit }} characters long',
-        maxMessage: 'Your password cannot be longer than {{ limit }} characters',
-    )]
     private ?string $password = null;
 
     #[ORM\Column(length: 50, nullable: true)]

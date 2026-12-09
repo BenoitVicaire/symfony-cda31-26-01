@@ -30,17 +30,17 @@ class ProfilIconCrudController extends AbstractCrudController
                 ->setUploadDir('public/uploads/images/')
                 ->setUploadedFileNamePattern('[uuid].[extension]')
                 ->hideOnIndex(),
-            TextField::new('name', 'Nom Catégorie'),
+            TextField::new('name', 'Nom image de profil'),
             TextField::new('alt', 'Texte Alternatif')
         ];
     }
 
-    public function configureAssets(Assets $assets): Assets
+    /* public function configureAssets(Assets $assets): Assets
     {
         return $assets
             ->addJsFile(Asset::fromEasyAdminAssetPackage('field-image.js'))
             ->addJsFile(Asset::fromEasyAdminAssetPackage('field-file-upload.js'));
-    }
+    } */
 
     public function configureActions(Actions $actions): Actions
     {
