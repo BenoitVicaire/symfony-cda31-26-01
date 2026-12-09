@@ -18,7 +18,7 @@ class ChangePasswordType extends AbstractType
     {
         $builder->add('plainPassword', RepeatedType::class, [
             'type' => PasswordType::class,
-            'first_options'  => ['label' => 'Mot de passe'],
+            'first_options'  => ['label' => 'Modifier le Mot de passe'],
             'second_options' => ['label' => 'Confirmer le mot de passe'],
             'mapped' => false,
             'constraints' => [
