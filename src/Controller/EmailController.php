@@ -25,7 +25,7 @@ final class EmailController extends AbstractController
             //->replyTo('fabien@example.com')
             //->priority(Email::PRIORITY_HIGH)
             ->subject('Time for Symfony Mailer!')
-            ->htmlTemplate('email/modele/email.html.twig')
+            ->htmlTemplate('emails/email.html.twig')
             ->context([
                 'expediteur' => "Moi",
                 'destinataire' => 'Personne',
@@ -37,8 +37,6 @@ final class EmailController extends AbstractController
             //traitement de l'exception
         }
 
-        return $this->render('email/index.html.twig', [
-            'controller_name' => 'EmailController',
-        ]);
+        return $this->render('email/index.html.twig', []);
     }
 }
