@@ -20,10 +20,10 @@ class EmailService
             ->from('webapp@adrar.local')
             ->to($user->getEmail())
             ->subject('Activation du compte')
-            ->htmlTemplate('emails/email.html.twig')
+            ->htmlTemplate('emails/activation.html.twig')
             ->context([
                 'expediteur' => 'webapp@adrar.local',
-                'destinataire' => $user->getEmail(),
+                'destinataire' => $user,
             ]);
         try {
 

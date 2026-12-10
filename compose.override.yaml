@@ -4,6 +4,8 @@ services:
   database:
     ports:
       - "5432"
+    labels:
+      com.symfony.server.service-ignore: "true"
 ###< doctrine/doctrine-bundle ###
 
 ###> symfony/mailer ###
