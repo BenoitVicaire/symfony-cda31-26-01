@@ -29,8 +29,12 @@ class RegistrationController extends AbstractController
             //Récupération du fichier 
             $file = $form->get('icon')->getData();
             $user->setPassword($form->get('plainPassword')->getData());
+            
             //Appel du service
             $flash = $this->userService->create($user, $file);
+            
+            //envoie du mail d'activation
+            $this->emailService->sendEmail($user);
 
             $this->addFlash($flash["type"], $flash["message"]);
 
