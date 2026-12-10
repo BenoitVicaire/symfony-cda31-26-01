@@ -118,16 +118,7 @@ class UserService
         User $user,
         string $plainPassword
     ): void {
-
-        // TODO : hacher le mot de passe avec le hasher injecté.
         $user->setPassword($this->hash->hashPassword($user, $plainPassword));
-        // TODO : affecter le hash à l'entité User.
-        try {
-            // TODO : enregistrer la modification avec Doctrine.
-            $this->em->flush();
-
-        } catch(ORMException $e) {
-
-        }
+        $this->em->flush();
     }
 }
