@@ -32,7 +32,6 @@ class StatisticsService
         
         $topReservedBooks = array_map(fn($value):array => ["id" => (int) $value["id"], "title" => (string) $value["title"], "total" => (int) $value["total"]], $topReservedBooks);
 
-       
         // TODO : construire et retourner le DTO (arguments nommés conseillés).
         return new DashboardStatsDTO(
             $totalBooks,
